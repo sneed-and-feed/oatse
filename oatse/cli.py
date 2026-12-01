@@ -42,7 +42,7 @@ from .scenarios import (
 
 def _cmd_scenarios_list(args: argparse.Namespace) -> int:
     print("=" * 90)
-    print("OATSE v0.2.0 — 5-Scenario Maritime & Seabed Benchmark Deck")
+    print("OATSE v0.2.1 — 5-Scenario Maritime & Seabed Benchmark Deck")
     print("=" * 90)
     print(f"{'Key / ID':<32} | {'Title':<40} | {'Grid':<12}")
     print("-" * 90)
@@ -173,13 +173,13 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
 
     targets = [args.scenario] if args.scenario else list(SCENARIO_DESCRIPTIONS.keys())
     summary: Dict[str, Any] = {
-        "engine": "OATSE (Ocean Acoustic Thermocline & Sonar Engine) v0.2.0",
+        "engine": "OATSE (Ocean Acoustic Thermocline & Sonar Engine) v0.2.1",
         "grid_shape": list(grid_shape),
         "scenarios": {},
     }
 
     print("=" * 110)
-    print(f"OATSE v0.2.0 3D Acoustic & Sonar Impedance Benchmark | Grid: {grid_shape[0]}x{grid_shape[1]}x{grid_shape[2]}")
+    print(f"OATSE v0.2.1 3D Acoustic & Sonar Impedance Benchmark | Grid: {grid_shape[0]}x{grid_shape[1]}x{grid_shape[2]}")
     print("=" * 110)
     header = (
         f"{'Scenario':<30} | {'OATSE RMSE':>11} | {'Naive RMSE':>11} | {'Delta%':>8} | "
@@ -256,7 +256,7 @@ def _cmd_ingest_dev(args: argparse.Namespace) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="oatse",
-        description="OATSE: Ocean Acoustic Thermocline & Sonar Engine (v0.2.0)",
+        description="OATSE: Ocean Acoustic Thermocline & Sonar Engine (v0.2.1)",
     )
     subparsers = parser.add_subparsers(dest="subcommand", help="Available subcommands")
 
@@ -285,7 +285,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_eval.add_argument("--output-dir", "-o", default="results", help="Directory to save telemetry JSON")
 
     # 4. export-studio
-    p_studio = subparsers.add_parser("export-studio", help="Export Portable WebGL 3D Sonar Studio")
+    p_studio = subparsers.add_parser("export-studio", help="Export Portable HTML5 Canvas 3D Sonar Studio")
     p_studio.add_argument("--output-dir", "-o", default="studio", help="Output directory")
 
     # 5. serve

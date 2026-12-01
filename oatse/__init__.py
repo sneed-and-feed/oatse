@@ -1,5 +1,5 @@
 """
-OATSE: Ocean Acoustic Thermocline & Sonar Engine (v0.2.0, CC0-1.0 Public Domain).
+OATSE: Ocean Acoustic Thermocline & Sonar Engine (v0.2.1, CC0-1.0 Public Domain).
 
 A complete, standalone 3D/4D underwater acoustics, thermocline ray-refraction,
 and seabed Synthetic Aperture Sonar (SAS) impedance inversion workstation powered
@@ -8,8 +8,8 @@ by the machine-checked mathematical physics primitives of OcclusionTriad.lean.
 
 from __future__ import annotations
 
-__version__ = "0.2.0"
-__author__ = "OATSE Development Team"
+__version__ = "0.2.1"
+__author__ = "Noah Cohen"
 __license__ = "CC0-1.0 Universal Public Domain Dedication"
 
 from oatse.acoustics import (

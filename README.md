@@ -4,7 +4,7 @@
 [![Lean 4 Checked](https://img.shields.io/badge/Lean_4-Formalized-blue.svg)](formalization/OcclusionTriad.lean)
 [![SWaP-C](https://img.shields.io/badge/SWaP--C-%3C_35_MB_SRAM-brightgreen.svg)](docs/ARCHITECTURE.md)
 
-> **Live 3D WebGL Sonar Studio (Zero-Install Browser Demo):**
+> **Live Interactive 3D HTML5 Canvas Sonar Studio (Zero-Install Browser Demo):**
 > - **[Launch Interactive 3D Studio (CDN)](https://rawcdn.githack.com/sneed-and-feed/oatse/main/studio/oatse_portable_studio.html)** | **[Stylo 4-Quad Tactical HUD (`?view=quad`)](https://rawcdn.githack.com/sneed-and-feed/oatse/main/studio/oatse_portable_studio.html?view=quad)** | **[Fused HUD (`?view=fused`)](https://rawcdn.githack.com/sneed-and-feed/oatse/main/studio/oatse_portable_studio.html?view=fused)**
 > - **One-Click Deep-Link Presets:**
 >   - [**01. Munk SOFAR Channel & Shadow Zone (Deep Ocean Basin)**](https://rawcdn.githack.com/sneed-and-feed/oatse/main/studio/oatse_portable_studio.html?scenario=munk_sofar_shadow_zone&field=oatse_shadow_tl_db&well=5&sliceZ=16&sliceY=12&sliceX=12&zoom=1.05)
@@ -13,16 +13,16 @@
 >   - [**04. Subsea Cable Tap & Mine Corridor (Seabed Warfare Route)**](https://rawcdn.githack.com/sneed-and-feed/oatse/main/studio/oatse_portable_studio.html?scenario=subsea_cable_mine_corridor&field=oatse_zp&well=6&sliceZ=14&sliceY=12&sliceX=12&zoom=1.05)
 >   - [**05. North Atlantic Real NOAA XBT Field Doublet (UUV Glider + AUV SAS)**](https://rawcdn.githack.com/sneed-and-feed/oatse/main/studio/oatse_portable_studio.html?scenario=north_atlantic_xbt_field_doublet&field=oatse_c_vp&well=4&sliceZ=16&sliceY=12&sliceX=12&zoom=1.05)
 
-![OATSE 3D WebGL Sonar & Thermocline Studio](docs/oatse_studio_preview.png)
+![OATSE 3D HTML5 Canvas Sonar & Thermocline Studio](docs/oatse_studio_preview.png)
 
 **OATSE** (**O**cean **A**coustic **T**hermocline & **S**onar **E**ngine) is a standalone 3D/4D underwater acoustics, thermocline ray-refraction, and seabed Synthetic Aperture Sonar (SAS) impedance inversion workstation powered by the machine-checked mathematical physics primitives of `formalization/OcclusionTriad.lean`:
 
-- **Flight & UUV SWaP-C Memory Envelope (< 35 MB Hard Ceiling, ~1.30–1.60 MB Active Heap)**: Evaluates all 3D spectral, multi-bounce ray, $\beta_1$ shadow-zone cavity enclosures, and Lie-algebraic $\mathfrak{so}(C)$ triad operators in $Z$-slabs (`chunk_z = 16`) and streams `.segy` volumes via out-of-core Inline-slab `np.memmap` windowing so the entire working set fits within a 4 MB UUV/glider L2/L3 SRAM cache.
+- **Flight & UUV SWaP-C Memory Envelope (< 35 MB Hard Ceiling, ~1.30–1.60 MB Active Python `tracemalloc` Heap)**: Evaluates all 3D spectral, multi-bounce ray, $\beta_1$ shadow-zone cavity enclosures, and Lie-algebraic $\mathfrak{so}(C)$ triad operators in $Z$-slabs (`chunk_z = 16`) and streams `.segy` volumes via out-of-core Inline-slab `np.memmap` windowing so the active working-set footprint fits within a 4 MB UUV/glider L2/L3 SRAM cache budget (verified via `tracemalloc` simulation).
 - **Nine-Term Mackenzie (1981) Seawater Equation & Munk (1974) SOFAR Duct**: Implements high-precision seawater sound speed $c(T, S, z)$ coupled with the canonical exponential Munk profile, Snell's-law critical grazing angle $\theta_c(z,y,x)$, and diffraction-limited shadow-zone transmission loss modeling (`oatse_shadow_tl_db` in dB).
 - **Seabed SAS Impedance Inversion and Sub-Bottom TTI Elasticity** $(Z_p = \rho V_p)$: Inverts normal and oblique reflection coefficients into coupled acoustic impedance Zp, and evaluates tilted transversely isotropic (TTI) marine sediments via Thomsen $(\epsilon, \delta, \gamma)$ parameters rotated by the $\mathrm{SO}(6)$ Kelvin-Mandel stiffness rotor (Theorem 2.7).
 - **Pure Non-Circular BeltramiCastShell** ($K = 8 + 8 = 16$ tokens): Recovers 100% of sub-meter seabed acoustic impedance spikes (proud/buried mines, cable taps, boulder stringers) under 10%–20% acoustic reverberation and bubble washouts using cross-shell exterior curl and 3-point discrete Morse impulse $(\Delta_- v \cdot \Delta_+ v > 0)$ with zero access to ground truth labels.
 - **4D Internal-Tide Continuity Splitter** (M2): Orthogonally decomposes repeat sonar sweeps into `H_clock (+) H_nope`, quarantining cyclic semidiurnal $M_2$ thermocline heaving in `H_clock` while recovering 100% of irreversible moving targets in `H_nope`.
-- **Zero-Install WebGL 3D Sonar Studio (`studio/oatse_portable_studio.html`, v0.2.0)**: Standalone single-file dark-mode workstation with 19 selectable Mode A & Mode B 3D acoustic fields (including `Blind OATSE Gain vs Kriging`), 3D Snell acoustic eigenray / ray-fan overlays with physical seabed bounce reflection, 3D translucent front/seabed ribbons, 2D slice horizon/front contour overlays, full 3D view controls (Orbit, Shift-Pan, Zoom, live HUD `Az`/`El`/`Zoom`/`VE` telemetry, Vertical Exaggeration `0.5x–3.0x`, Opacity, `-`/`+` single-voxel slice steppers, 4 Cutout Modes + 4 Chair-Cut Octant corners, Colormap override + Invert toggle, 8 Camera Presets including `Focus UUV`, Auto-Orbit Turntable, Shareable Deep-Link URL copy, 4-panel Composite PNG Snapshot export, `? Keys` shortcut modal, Quick-Flip comparison buttons), docked colorbar with live cursor marker, 3D orientation triad gizmo, de-collided UUV/AUV trajectory callout badges, two-regime split X-axis 1D Beltrami cast log (`1.42–1.92 km/s` expanded water column + `1.92–6.00 km/s` rock sub-bottom), `EXPAND ALL` telemetry drawer, live DarkSnail operator tuning sliders, and mnemonic-aware client-side `.las` / `.dev` / `.segy` drag-and-drop inspection.
+- **Zero-Install HTML5 2D Canvas 3D Sonar Studio (`studio/oatse_portable_studio.html`, v0.2.0)**: Standalone single-file dark-mode workstation with 19 selectable Mode A & Mode B 3D acoustic fields (including `Blind OATSE Gain vs Kriging`), 3D Snell acoustic eigenray / ray-fan overlays with physical seabed bounce reflection, 3D translucent front/seabed ribbons, 2D slice horizon/front contour overlays, full 3D view controls (Orbit, Shift-Pan, Zoom, live HUD `Az`/`El`/`Zoom`/`VE` telemetry, Vertical Exaggeration `0.5x–3.0x`, Opacity, `-`/`+` single-voxel slice steppers, 4 Cutout Modes + 4 Chair-Cut Octant corners, Colormap override + Invert toggle, 8 Camera Presets including `Focus UUV`, Auto-Orbit Turntable, Shareable Deep-Link URL copy, 4-panel Composite PNG Snapshot export, `? Keys` shortcut modal, Quick-Flip comparison buttons), docked colorbar with live cursor marker, 3D orientation triad gizmo, de-collided UUV/AUV trajectory callout badges, two-regime split X-axis 1D Beltrami cast log (`1.42–1.92 km/s` expanded water column + `1.92–6.00 km/s` rock sub-bottom), `EXPAND ALL` telemetry drawer, live DarkSnail operator tuning sliders, and mnemonic-aware client-side `.las` / `.dev` / `.segy` drag-and-drop inspection.
 
 ---
 
@@ -40,10 +40,10 @@ Standard neural, Radial Basis Function (RBF), and kriging velocity modelers suff
 
 | Sector / Mission | Legacy Sonar Failure Mode | `oatse` DarkSnail Primitive | Operational Deliverable |
 | :--- | :--- | :--- | :--- |
-| **1. Anti-Submarine Warfare (ASW) Shadow-Zone Tracking** | Downward refraction beneath Sonic Layer Depth causes targets to vanish; tomography blows up. | Theorem 2.3 & 2.6 ($\lvert\langle v, \Delta\ell\rangle\rvert \le 10^{-8}$, zero radial drift) + 6-way Jordan $\beta_1$ cavity core. | Stable tracking of quiet submarines and UUVs operating inside deep shadow cavities with zero numerical blowup. |
-| **2. Synthetic Aperture Sonar (SAS) Mine Countermeasures** | Multipath reverberation and bubble washouts trigger false alarms; pooling smears thin targets. | Non-circular `BeltramiCastShell` + 3-point discrete Morse impulse $(\Delta_- v \cdot \Delta_+ v > 0)$. | 100% recovery of proud/buried mine and cable targets with complete rejection of bubble washouts and reverberation clutter. |
-| **3. Offshore Wind & Subsea Telecom Route Inspection** | Multi-bounce reverberation masks shallow sub-bottom gas pockets ($Z_p < 1.0$ vs. boulders $> 4.5$). | 6-way Jordan gas-pocket cavity isolation + surgical 1/N_vox ray quantile weighting. | Pinpoints cable tap anomalies (Zp = 23.95) and sub-bottom gas pockets ahead of seabed trenching and cable laying. |
-| **4. Polar Halocline & Frontal Tomography (GIUK Gap)** | Smooth interpolators smear the thermal/saline collision front across bathymetric ridges into blurred transitions. | Theorem 2.1 & 2.2 ($\mathfrak{so}(C)$ skew-symmetric tie-breaker) + $Z$-slab chunking (`chunk_z = 16`). | Resolves sharp step-function halocline fronts with 100% boundary sharpness and $< 35\text{ MB}$ UUV SRAM cache footprint. |
+| 1. Anti-Submarine Warfare (ASW) Shadow-Zone Tracking | Downward refraction beneath Sonic Layer Depth causes targets to vanish; tomography blows up. | Theorem 2.3 & 2.6 ($\lvert\langle v, \Delta\ell\rangle\rvert \le 10^{-8}$, zero radial drift) + 6-way Jordan $\beta_1$ cavity core. | Stable tracking of quiet submarines and UUVs operating inside deep shadow cavities with zero numerical blowup. |
+| 2. Synthetic Aperture Sonar (SAS) Mine Countermeasures | Multipath reverberation and bubble washouts trigger false alarms; pooling smears thin targets. | Non-circular `BeltramiCastShell` + 3-point discrete Morse impulse $(\Delta_- v \cdot \Delta_+ v > 0)$. | 100% recovery of proud/buried mine and cable targets with complete rejection of bubble washouts and reverberation clutter. |
+| 3. Offshore Wind & Subsea Telecom Route Inspection | Multi-bounce reverberation masks shallow sub-bottom gas pockets ($Z_p < 1.0$ vs. boulders $> 4.5$). | 6-way Jordan gas-pocket cavity isolation + surgical 1/N_vox ray quantile weighting. | Pinpoints cable tap anomalies (Zp = 23.95) and sub-bottom gas pockets ahead of seabed trenching and cable laying. |
+| 4. Polar Halocline & Frontal Tomography (GIUK Gap) | Smooth interpolators smear the thermal/saline collision front across bathymetric ridges into blurred transitions. | Theorem 2.1 & 2.2 ($\mathfrak{so}(C)$ skew-symmetric tie-breaker) + $Z$-slab chunking (`chunk_z = 16`). | Resolves sharp step-function halocline fronts with 100% boundary sharpness and $< 35\text{ MB}$ UUV SRAM cache footprint. |
 | **5. 4D Internal-Tide Harbor & Littoral Surveillance** | Semidiurnal M2 internal-tide heaving (12.42 h) generates continuous false velocity alarms in time-lapse monitoring. | `TemporalSonarContinuitySplitter` in `H_clock (+) H_nope`. | Quarantines cyclic tidal oscillation in `H_clock` while isolating irreversible diver, UUV, or mine deployment in `H_nope`. |
 
 ---
@@ -92,11 +92,11 @@ To provide standard validation against operational naval and ocean acoustics com
 
 | Benchmark Test Case | Evaluated Metric | `BlindOATSE` | `EOFAnisotropicKriging` (MODAS) | `TunedAnisotropicKriging` | `NaiveBoxBaseline` | Reference Ground Truth |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **ASA Pekeris Wedge** | Snell Critical Angle | `28.0738 deg` (`0.489957 rad`) | `24.3913 deg` (smeared) | `24.6847 deg` (smeared) | `21.3200 deg` (smeared) | $\theta_c = \arccos(1500/1700) \approx 28.072487^\circ$ |
-| **ASA Pekeris Wedge** | Seabed Interface Fidelity | `99.65%` | `13.42%` | `16.34%` | `11.20%` | Sharp step jump at $2.86^\circ$ inclined wedge |
-| **ONR/NRL Case A/C** | Thin Sub-Bottom Spike Recovery | `100.0%` | `32.00%` | `29.05%` | `16.32%` | Discrete Morse impulse $\Delta_- v \cdot \Delta_+ v > 0$ |
-| **ONR/NRL Case A/C** | Basement Impedance Zp RMSE | `0.0009 MRayl` | `0.0071 MRayl` | `0.0454 MRayl` | `0.0639 MRayl` | Target basement impedance $Z_p = 3.825\text{ MRayl}$ |
-| **OALIB Munk / BELLHOP** | SOFAR Ray Loop Length $\Lambda$ | `47.663 km` | `42.150 km` | `41.820 km` | `36.400 km` | Analytical $\Lambda = \pi B_{\mathrm{scale}} \epsilon_{\mathrm{munk}}^{-1/2} = 47.663\text{ km}$ |
+| ASA Pekeris Wedge | Snell Critical Angle | `28.0738 deg` (`0.489957 rad`) | `24.3913 deg` (smeared) | `24.6847 deg` (smeared) | `21.3200 deg` (smeared) | $\theta_c = \arccos(1500/1700) \approx 28.072487^\circ$ |
+| ASA Pekeris Wedge | Seabed Interface Fidelity | `99.65%` | `13.42%` | `16.34%` | `11.20%` | Sharp step jump at $2.86^\circ$ inclined wedge |
+| ONR/NRL Case A/C | Thin Sub-Bottom Spike Recovery | `100.0%` | `32.00%` | `29.05%` | `16.32%` | Discrete Morse impulse $\Delta_- v \cdot \Delta_+ v > 0$ |
+| ONR/NRL Case A/C | Basement Impedance Zp RMSE | `0.0009 MRayl` | `0.0071 MRayl` | `0.0454 MRayl` | `0.0639 MRayl` | Target basement impedance $Z_p = 3.825\text{ MRayl}$ |
+| OALIB Munk / BELLHOP | SOFAR Ray Loop Length $\Lambda$ | `47.663 km` | `42.150 km` | `41.820 km` | `36.400 km` | Analytical $\Lambda = \pi B_{\mathrm{scale}} \epsilon_{\mathrm{munk}}^{-1/2} = 47.663\text{ km}$ |
 | **OALIB Munk / BELLHOP** | Shadow Transmission Loss Residual | `0.065 dB` | `4.62 dB` | `5.14 dB` | `12.80 dB` | WKB ray-tube divergence + Thorp attenuation |
 
 
@@ -108,13 +108,13 @@ All mathematical primitives are checked against machine-verified formal proofs i
 
 | Lean 4 Theorem | Mathematical Statement | Empirical Residual | Status |
 | :--- | :--- | :--- | :--- |
-| **Theorem 2.1 (`skew_triad_swap_neg`)** | $W_{i, j, k} + W_{i, k, j} = 0, \quad \langle v, B_W(u, v) \rangle = 0$ | `0.000e+00` | Verified |
-| **Theorem 2.2 (`occlusion_triad_breaks_symmetric_tie`)** | $\ell_{\mathrm{post}}(c_1) - \ell_{\mathrm{post}}(c_2) = 2\beta\alpha W_{i_0, c_1, c_2} \neq 0$ | `0.000e+00` (Gap `2.50`) | Verified |
-| **Theorem 2.3 (`darksnail_readout_energy_conservation`)** | $\lvert\langle v_{\mathrm{prior}}, \Delta\ell_{\mathrm{therm}}\rangle\rvert \le 10^{-8}$ | `9.779e-09` | Verified |
-| **Theorem 2.4 (`darksnail_step0_system1_homotopy`)** | Exact Munk/Mackenzie reduction at zero perturbation $\Delta z = 0$ | `0.000e+00` | Verified |
-| **Theorem 2.5 (`rope2d_arithmetic_norm_lt`)** | Unit phase norm $\lVert z_{\mathrm{med}} \rVert = 1$ vs. arithmetic pooling loss | `5.551e-17` | Verified |
-| **Theorem 2.6 (`darksnail_multistep_spherical_invariance`)** | Cascade norm invariance $\lVert v^{(K)} \rVert = \lVert v^{(0)} \rVert$ across $K \in \lbrace 1, 4, 8, 16\rbrace$ | `0.000e+00` | Verified |
-| **Theorem 2.7 (`so6_stiffness_trace_conservation`)** | $\mathrm{Tr}(M C M^\top) = \mathrm{Tr}(C)$, trace and norm conservation in $\mathrm{SO}(6)$ | `<= 1.14e-13` | Verified |
+| Theorem 2.1 (`skew_triad_swap_neg`) | $W_{i, j, k} + W_{i, k, j} = 0, \quad \langle v, B_W(u, v) \rangle = 0$ | `0.000e+00` | Verified |
+| Theorem 2.2 (`occlusion_triad_breaks_symmetric_tie`) | $\ell_{\mathrm{post}}(c_1) - \ell_{\mathrm{post}}(c_2) = 2\beta\alpha W_{i_0, c_1, c_2} \neq 0$ | `0.000e+00` (Gap `2.50`) | Verified |
+| Theorem 2.3 (`darksnail_readout_energy_conservation`) | $\lvert\langle v_{\mathrm{prior}}, \Delta\ell_{\mathrm{therm}}\rangle\rvert \le 10^{-8}$ | `9.779e-09` | Verified |
+| Theorem 2.4 (`darksnail_step0_system1_homotopy`) | Exact Munk/Mackenzie reduction at zero perturbation $\Delta z = 0$ | `0.000e+00` | Verified |
+| Theorem 2.5 (`rope2d_arithmetic_norm_lt`) | Unit phase norm $\lVert z_{\mathrm{med}} \rVert = 1$ vs. arithmetic pooling loss | `5.551e-17` | Verified |
+| Theorem 2.6 (`darksnail_multistep_spherical_invariance`) | Cascade norm invariance $\lVert v^{(K)} \rVert = \lVert v^{(0)} \rVert$ across $K \in \lbrace 1, 4, 8, 16\rbrace$ | `0.000e+00` | Verified |
+| Theorem 2.7 (`so6_stiffness_trace_conservation`) | $\mathrm{Tr}(M C M^\top) = \mathrm{Tr}(C)$, trace and norm conservation in $\mathrm{SO}(6)$ | `<= 1.14e-13` | Verified |
 
 ---
 

@@ -1,11 +1,18 @@
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # TriadCore: Standalone Proof-Carrying Core Primitives (Theorems 2.1–2.11)
 
 This module formalizes the machine-checked mathematical core of `sneed-and-feed/triad-core`,
-unifying the six fundamental primitives shared across the DarkSnail constellation:
+unifying the foundational geometric, algebraic, and physical primitives of the triad architecture:
 
 1. **Theorem 2.1 (`skew_triad_swap_neg`, `skew_triad_self_zero`)**:
    $\mathfrak{so}(C)$ Skew-Symmetric Bilinear Triad antisymmetry and vanishing self-interaction.
@@ -710,7 +717,7 @@ lemma cayleyRotor2_orthonormal (α : ℝ) :
     ∀ j k : Fin 2, (∑ i : Fin 2, cayleyRotor2 α i j * cayleyRotor2 α i k) = if j = k then 1 else 0 :=
   (cayley_rank2_orthogonality α 0).1
 
-/-- Stealth domain-native alias for Theorem 2.10a. -/
+/-- Domain-native compatibility alias for Theorem 2.10a. -/
 theorem cayley_rotor_orthogonality (α : ℝ) (x : Fin 2 → ℝ) :
     (∀ j k : Fin 2, (∑ i : Fin 2, cayleyRotor2 α i j * cayleyRotor2 α i k) = if j = k then 1 else 0) ∧
     (∑ i : Fin 2, (∑ j : Fin 2, cayleyRotor2 α i j * x j) ^ 2) = (∑ i : Fin 2, x i ^ 2) :=
@@ -744,7 +751,7 @@ theorem contact_sheaf_non_penetration_invariant (nx ny dvx dvy : ℝ)
   unfold contactNormalCoboundary contactTangentCoboundary
   exact ⟨by linear_combination vn * h_unit, by linear_combination vt * h_unit⟩
 
-/-- Stealth domain-native alias for Theorem 2.10b. -/
+/-- Domain-native compatibility alias for Theorem 2.10b. -/
 theorem contact_sheaf_unilateral_non_penetration (nx ny dvx dvy : ℝ)
     (h_unit : nx ^ 2 + ny ^ 2 = 1) :
     (dvx ^ 2 + dvy ^ 2 =
@@ -799,7 +806,7 @@ theorem sram_arena_layout_verified :
   refine ⟨fun i => by fin_cases i <;> rfl, fun i j hij => ?_, by decide⟩
   fin_cases i <;> fin_cases j <;> (try revert hij; decide)
 
-/-- Stealth domain-native alias for Theorem 2.11. -/
+/-- Domain-native compatibility alias for Theorem 2.11. -/
 theorem sram_arena_cacheline_disjoint_and_bounded :
     (∀ i : Fin 7, arenaOffsets i % 64 = 0) ∧
     (∀ i j : Fin 7, i.val < j.val → arenaOffsets i + arenaSizes i ≤ arenaOffsets j) ∧

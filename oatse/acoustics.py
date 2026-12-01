@@ -285,7 +285,12 @@ class MackenzieMunkAcousticEngine(nn.Module):
         Evaluate 3D Snell's-law critical grazing angle across the Sonic Layer Depth:
             theta_c(z, y, x) = arccos( min(1.0, c(z, y, x) / c_SLD) )
         """
-        ratio = torch.clamp(c_volume / float(c_sld), min=0.0, max=1.0)
+        c_sld_f = float(c_sld)
+        if not math.isfinite(c_sld_f) or c_sld_f <= 0.0:
+            raise ValueError(f"c_sld must be finite and strictly positive, got {c_sld!r}")
+        if c_volume.numel() > 0 and not bool(torch.isfinite(c_volume).all().item()):
+            raise ValueError("c_volume must contain only finite sound-speed values")
+        ratio = torch.clamp(c_volume / c_sld_f, min=0.0, max=1.0)
         theta_rad = torch.acos(ratio)
         if in_degrees:
             return torch.rad2deg(theta_rad)

@@ -1507,6 +1507,8 @@ def tropical_min_plus_matmul(
             empty_c = torch.full((tA.shape[0], tB.shape[1]), float("inf"), dtype=orig_dtype, device=tA.device)
             empty_w = torch.full((tA.shape[0], tB.shape[1]), -1, dtype=torch.long, device=tA.device)
             return (empty_c, empty_w) if return_witness else empty_c
+        if bool(torch.isnan(tA).any().item()) or bool(torch.isnan(tB).any().item()):
+            raise ValueError("tropical_min_plus_matmul inputs must not contain NaN")
         a64 = torch.where(tA.to(torch.float64) >= inf_threshold, float("inf"), tA.to(torch.float64))
         b64 = torch.where(tB.to(torch.float64) >= inf_threshold, float("inf"), tB.to(torch.float64))
         sums = a64.unsqueeze(-1) + b64.unsqueeze(-3)
@@ -1526,6 +1528,8 @@ def tropical_min_plus_matmul(
         empty_c = np.full((arr_a.shape[0], arr_b.shape[1]), np.inf, dtype=np.float64)
         empty_w = np.full((arr_a.shape[0], arr_b.shape[1]), -1, dtype=np.int64)
         return (empty_c, empty_w) if return_witness else empty_c
+    if np.isnan(arr_a).any() or np.isnan(arr_b).any():
+        raise ValueError("tropical_min_plus_matmul inputs must not contain NaN")
 
     a_clean = np.where(arr_a >= inf_threshold, np.inf, arr_a)
     b_clean = np.where(arr_b >= inf_threshold, np.inf, arr_b)
@@ -1566,6 +1570,8 @@ def tropical_kleene_closure(
         raise ValueError(f"tropical_kleene_closure requires a square 2D matrix, got {W_raw.shape}")
 
     n = int(W_raw.shape[0])
+    if n > 0 and np.isnan(W_raw).any():
+        raise ValueError("tropical_kleene_closure input must not contain NaN")
     if n == 0:
         empty_star = np.zeros((0, 0), dtype=np.float64)
         empty_hop = np.zeros((0, 0), dtype=np.int64)

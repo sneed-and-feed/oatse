@@ -532,7 +532,7 @@ def test_suite16_portable_studio_html_bundler_and_offline_integrity():
         "munk_sofar_shadow_zone": serialize_evaluation_payload("munk_sofar_shadow_zone", grid_shape=(16, 12, 12))
     }
     html = generate_studio_html(mini_scenarios)
-    assert "OATSE Studio v0.2.0" in html
+    assert "OATSE Studio v0.2.1" in html
     assert "window.OATSE_PORTABLE_MODE = true;" in html
 
     # Verify zero external CDN script/link tags
@@ -579,7 +579,7 @@ def test_suite17_sonar_showcase_figure_and_cli_commands():
     from oatse.cli import main as cli_main
     from oatse.studio import render_sonar_showcase_figure
 
-    assert oatse.__version__ == "0.2.0"
+    assert oatse.__version__ == "0.2.1"
 
     with tempfile.TemporaryDirectory() as tmpdir:
         out_png = Path(tmpdir) / "showcase.png"
@@ -658,11 +658,11 @@ def test_suite20_flask_studio_server_endpoints():
 
     r_root = client.get("/")
     assert r_root.status_code == 200
-    assert b"OATSE Studio v0.2.0" in r_root.data
+    assert b"OATSE Studio v0.2.1" in r_root.data
 
     r_health = client.get("/api/health")
     assert r_health.status_code == 200
-    assert r_health.get_json()["version"] == "0.2.0"
+    assert r_health.get_json()["version"] == "0.2.1"
 
     r_scens = client.get("/api/scenarios")
     assert r_scens.status_code == 200

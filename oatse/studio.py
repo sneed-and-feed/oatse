@@ -1,6 +1,6 @@
 """
-oatse.studio: Interactive 3D WebGL/Canvas Sonar & Thermocline Workstation,
-Zero-Install Portable HTML5 Studio Bundler, and Deep-Linking Console (v0.2.0).
+oatse.studio: Interactive 3D HTML5 Canvas Sonar & Thermocline Workstation,
+Zero-Install Portable HTML5 Studio Bundler, and Deep-Linking Console (v0.2.1).
 
 Provides:
 - 5-Scenario Maritime Deck presets (?scenario=munk_sofar_shadow_zone&field=oatse_shadow_tl_db).
@@ -360,7 +360,7 @@ def build_all_serialized_scenarios(
 
 def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
     """
-    Generate the complete, single-file standalone HTML5/WebGL dark-mode workstation (v0.2.0).
+    Generate the complete, single-file standalone HTML5 2D Canvas dark-mode workstation (v0.2.1).
     Zero external network calls, zero unpkg/cdnjs dependencies, 100% self-contained.
     """
     scenarios_json = json.dumps(offline_scenarios, separators=(",", ":"), allow_nan=False)
@@ -370,7 +370,7 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OATSE Studio v0.2.0 // Ocean Acoustic Thermocline &amp; Sonar Engine</title>
+  <title>OATSE Studio v0.2.1 // Ocean Acoustic Thermocline &amp; Sonar Engine</title>
   <style>
     :root {
       --bg-root: #04070f;
@@ -381,8 +381,8 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       --border: #192943;
       --border-hi: #29446e;
       --text-main: #eaf1fa;
-      --text-muted: #8ea5c4;
-      --text-dim: #587091;
+      --text-muted: #a7bdd8;
+      --text-dim: #8fa8c8;
       --accent-blue: #3b9eff;
       --accent-cyan: #00f2d4;
       --accent-amber: #ffd166;
@@ -720,7 +720,7 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       overflow: hidden;
     }
     .canvas3d-stage { position: absolute; inset: 0; width: 100%; height: 100%; }
-    #canvas3d { width: 100%; height: 100%; display: block; cursor: grab; }
+    #canvas3d { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
     #canvas3d:active { cursor: grabbing; }
     .viewport-toolbar {
       position: absolute;
@@ -873,6 +873,7 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       height: 100%;
       display: block;
       cursor: crosshair;
+      touch-action: none;
     }
     .dropzone-box {
       border: 1.5px dashed var(--border-hi);
@@ -1347,6 +1348,19 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       text-overflow: ellipsis;
       padding: 0 8px;
     }
+    .tactical-canvas { touch-action: none; }
+    @media (max-width: 1180px) {
+      body { height: auto; min-height: 100vh; overflow-y: auto; }
+      header { height: auto; flex-wrap: wrap; padding: 6px 10px; }
+      .workspace { grid-template-columns: 280px 1fr; grid-auto-rows: minmax(420px, auto); }
+      .workspace > .panel:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 780px) {
+      .workspace { grid-template-columns: 1fr; }
+      .cross-sections-grid, .bottom-tabs { grid-template-columns: 1fr; grid-auto-rows: 220px; }
+      .quad-grid { grid-template-columns: 1fr; grid-template-rows: repeat(4, minmax(260px, 1fr)); }
+      .header-badges { display: none; }
+    }
   </style>
   <script>
     window.OATSE_PORTABLE_MODE = true;
@@ -1357,7 +1371,7 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
         const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
         if (Boolean(window.OATSE_PORTABLE_MODE) && url.includes('/api/')) {
           if (url.includes('/api/health')) {
-            return new Response(JSON.stringify({status:'ok', mode:'portable', version:'0.2.0'}), {
+            return new Response(JSON.stringify({status:'ok', mode:'portable', version:'0.2.1'}), {
               status: 200, headers: {'Content-Type': 'application/json'}
             });
           }
@@ -1381,7 +1395,7 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       <div class="brand-logo">OA</div>
       <div class="brand-title-wrap">
         <span class="brand-title">OATSE Studio // 3D Sonar &amp; Thermocline Workstation</span>
-        <span class="brand-sub">Ocean Acoustic Thermocline &amp; Sonar Engine // v0.2.0 // DarkSnail &amp; Beltrami Operator Suite</span>
+        <span class="brand-sub">Ocean Acoustic Thermocline &amp; Sonar Engine // v0.2.1 // DarkSnail &amp; Beltrami Operator Suite</span>
       </div>
     </div>
     <div class="workstation-pill-group" id="workstation-view-pills">
@@ -1842,7 +1856,7 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
           </div>
         </div>
 
-        <div class="hud-annunciator-strip">STD: MIL-STD-3009 NVIS-B // STANAG 4609 KLV // SWaP-C: 1.54 MB L3 SRAM // 0 TRACK-ID SWAPS // THEOREMS 2.1&ndash;2.7 VERIFIED</div>
+        <div class="hud-annunciator-strip">STD: MIL-STD-3009 NVIS-B // STANAG 4609 KLV // SWaP-C: 1.54 MB ACTIVE HEAP (&lt;4 MB L3 BUDGET) // 0 TRACK-ID SWAPS // THEOREMS 2.1&ndash;2.7 VERIFIED</div>
       </div>
     </div>
 
@@ -1860,7 +1874,7 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
           </div>
           <div class="inv-grid" style="margin-bottom:4px;">
             <div class="inv-card">
-              <span class="inv-k">SRAM Heap (L3)</span>
+              <span class="inv-k">Peak Heap (Budget &lt;4 MB)</span>
               <span class="inv-v" id="hudSramHeap" style="color:var(--accent-green);">1.54 MB</span>
             </div>
             <div class="inv-card">
@@ -1958,7 +1972,7 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
   <div class="modal-backdrop" id="helpModalBackdrop">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:8px;">
-        <span style="color:var(--accent-cyan);font-weight:700;">OATSE STUDIO v0.2.0 // NAVIGATION &amp; SHORTCUTS</span>
+        <span style="color:var(--accent-cyan);font-weight:700;">OATSE STUDIO v0.2.1 // NAVIGATION &amp; SHORTCUTS</span>
         <button id="btnCloseHelpModal" class="subtle" style="width:auto;padding:2px 8px;">CLOSE [ESC]</button>
       </div>
       <div style="display:grid;grid-template-columns:130px 1fr;gap:5px 10px;line-height:1.45;">
@@ -2247,16 +2261,29 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       ctx.restore();
     }
 
+    function resizeHiDPICanvas(canvas, minW, minH) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const cssW = Math.max(minW, Math.floor(rect.width));
+      const cssH = Math.max(minH, Math.floor(rect.height));
+      const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+      const physW = Math.round(cssW * dpr);
+      const physH = Math.round(cssH * dpr);
+      if (canvas.width !== physW || canvas.height !== physH) {
+        canvas.width = physW;
+        canvas.height = physH;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width: cssW, height: cssH, dpr };
+    }
+
     function render3DViewport() {
       if (!STATE.data) return;
       const canvas = document.getElementById("canvas3d");
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = Math.max(320, Math.floor(rect.width));
-      canvas.height = Math.max(220, Math.floor(rect.height));
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const { ctx, width: viewW, height: viewH } = resizeHiDPICanvas(canvas, 320, 220);
+      ctx.clearRect(0, 0, viewW, viewH);
 
-      drawBackgroundGrid(ctx, canvas.width, canvas.height);
+      drawBackgroundGrid(ctx, viewW, viewH);
 
       const [Z, Y, X] = STATE.data.grid_shape;
       const sz = STATE.sliceZ;
@@ -2275,9 +2302,9 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       const showCav = document.getElementById("chkCavity").checked;
       const showWire = document.getElementById("chkWireframe").checked;
 
-      const cx = canvas.width * 0.46 + STATE.panX;
-      const cy = canvas.height * 0.47 + STATE.panY;
-      const scale = Math.min(canvas.width, canvas.height) * 0.0170 * STATE.camZoom;
+      const cx = viewW * 0.46 + STATE.panX;
+      const cy = viewH * 0.47 + STATE.panY;
+      const scale = Math.min(viewW, viewH) * 0.0170 * STATE.camZoom;
 
       const cosY = Math.cos(STATE.camYaw), sinY = Math.sin(STATE.camYaw);
       const cosP = Math.cos(STATE.camPitch), sinP = Math.sin(STATE.camPitch);
@@ -2690,16 +2717,13 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
         ctx.restore();
       }
 
-      drawDockedColorbar(ctx, canvas.width, canvas.height);
-      drawOrientationGizmo(ctx, canvas.width, canvas.height, cosY, sinY, cosP, sinP);
+      drawDockedColorbar(ctx, viewW, viewH);
+      drawOrientationGizmo(ctx, viewW, viewH, cosY, sinY, cosP, sinP);
     }
 
     function drawSliceCanvas(canvasId, cols, rows, colorFn, crossCol, crossRow, overlayType) {
       const canvas = document.getElementById(canvasId);
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = Math.max(100, Math.floor(rect.width));
-      canvas.height = Math.max(80, Math.floor(rect.height));
-      const ctx = canvas.getContext("2d");
+      const { ctx, width: viewW, height: viewH } = resizeHiDPICanvas(canvas, 100, 80);
 
       const off = document.createElement("canvas");
       off.width = cols;
@@ -2718,10 +2742,10 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       }
       offCtx.putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(off, 0, 0, viewW, viewH);
 
-      const scaleX = canvas.width / cols;
-      const scaleY = canvas.height / rows;
+      const scaleX = viewW / cols;
+      const scaleY = viewH / rows;
 
       // 2D Structural Front / Seabed Horizon Contours & Enclosed Jordan Targets
       const show2DFaults = document.getElementById("chk2DFaultOverlay")?.checked ?? true;
@@ -2747,19 +2771,19 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
               const z0 = (zBase + dzy * STATE.sliceY + 0.5) * scaleY;
               const z1 = (zBase + dzx * (cols - 1) + dzy * STATE.sliceY + 0.5) * scaleY;
               ctx.moveTo(0, z0);
-              ctx.lineTo(canvas.width, z1);
+              ctx.lineTo(viewW, z1);
             }
           } else if (overlayType === "crossline" && fp.type !== "front") {
             const zBase = fp.z0 ?? 6.0, dzx = fp.dz_dx ?? 0.0, dzy = fp.dz_dy ?? 0.0;
             const z0 = (zBase + dzx * STATE.sliceX + 0.5) * scaleY;
             const z1 = (zBase + dzx * STATE.sliceX + dzy * (cols - 1) + 0.5) * scaleY;
             ctx.moveTo(0, z0);
-            ctx.lineTo(canvas.width, z1);
+            ctx.lineTo(viewW, z1);
           } else if (overlayType === "depth" && fp.type === "front") {
             const x0 = (fp.x0 + fp.dx_dz * STATE.sliceZ + 0.5) * scaleX;
             const x1 = (fp.x0 + fp.dx_dz * STATE.sliceZ + fp.dx_dy * (rows - 1) + 0.5) * scaleX;
             ctx.moveTo(x0, 0);
-            ctx.lineTo(x1, canvas.height);
+            ctx.lineTo(x1, viewH);
           }
           ctx.stroke();
         }
@@ -2861,8 +2885,8 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       ctx.strokeStyle = "rgba(0, 242, 212, 0.88)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(cx, 0); ctx.lineTo(cx, canvas.height);
-      ctx.moveTo(0, cy); ctx.lineTo(canvas.width, cy);
+      ctx.moveTo(cx, 0); ctx.lineTo(cx, viewH);
+      ctx.moveTo(0, cy); ctx.lineTo(viewW, cy);
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
@@ -2879,8 +2903,8 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
         ctx.lineWidth = 1.2;
         ctx.setLineDash([2, 2]);
         ctx.beginPath();
-        ctx.moveTo(px, 0); ctx.lineTo(px, canvas.height);
-        ctx.moveTo(0, py); ctx.lineTo(canvas.width, py);
+        ctx.moveTo(px, 0); ctx.lineTo(px, viewH);
+        ctx.moveTo(0, py); ctx.lineTo(viewW, py);
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.beginPath();
@@ -2893,8 +2917,8 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
         const label = `(${pr.x},${pr.y},${pr.z}) • ${val.toFixed(2)} ${meta.unit}`;
         ctx.font = "bold 8.5px Consolas, monospace";
         const tw = ctx.measureText(label).width + 8;
-        const bx = Math.min(Math.max(4, px + 6), Math.max(4, canvas.width - tw - 4));
-        const by = Math.max(14, Math.min(canvas.height - 6, py - 6));
+        const bx = Math.min(Math.max(4, px + 6), Math.max(4, viewW - tw - 4));
+        const by = Math.max(14, Math.min(viewH - 6, py - 6));
         ctx.fillStyle = "rgba(6, 11, 20, 0.90)";
         ctx.strokeStyle = "#ffd166";
         ctx.lineWidth = 1.0;
@@ -2933,11 +2957,8 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
     function renderProfileLog() {
       if (!STATE.data) return;
       const canvas = document.getElementById("canvasProfile");
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = Math.max(180, Math.floor(rect.width));
-      canvas.height = Math.max(120, Math.floor(rect.height));
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const { ctx, width: viewW, height: viewH } = resizeHiDPICanvas(canvas, 180, 120);
+      ctx.clearRect(0, 0, viewW, viewH);
 
       const p = STATE.data.profiles[STATE.selectedProfile] || STATE.data.profiles[0];
       if (!p) return;
@@ -2948,8 +2969,8 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       const sal = p.salience || [];
 
       const padL = 30, padR = 8, padT = 16, padB = 14;
-      const plotW = canvas.width - padL - padR;
-      const plotH = canvas.height - padT - padB;
+      const plotW = viewW - padL - padR;
+      const plotH = viewH - padT - padB;
       function yOfZ(z) {
         return padT + (z / Math.max(1, Z - 1)) * plotH;
       }
@@ -3077,10 +3098,10 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
         const xKnee = xOfVal(vKnee);
         ctx.strokeStyle = "rgba(59, 158, 255, 0.16)";
         ctx.beginPath(); ctx.moveTo(xKnee, padT); ctx.lineTo(xKnee, padT + plotH); ctx.stroke();
-        ctx.fillStyle = "#587091";
-        ctx.fillText("1.48", xOfVal(1.48) - 8, canvas.height - 3);
-        ctx.fillText("1.65", xOfVal(1.65) - 10, canvas.height - 3);
-        ctx.fillText("1.82|Rock", xKnee - 18, canvas.height - 3);
+        ctx.fillStyle = "#8fa8c8";
+        ctx.fillText("1.48", xOfVal(1.48) - 8, viewH - 3);
+        ctx.fillText("1.65", xOfVal(1.65) - 10, viewH - 3);
+        ctx.fillText("1.82|Rock", xKnee - 18, viewH - 3);
 
         // Exterior-curl salience fill
         ctx.fillStyle = "rgba(0, 242, 212, 0.13)";
@@ -3177,7 +3198,7 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       ctx.setLineDash([3, 2]);
       ctx.beginPath();
       ctx.moveTo(padL, curY);
-      ctx.lineTo(canvas.width - padR, curY);
+      ctx.lineTo(viewW - padR, curY);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -3186,7 +3207,7 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       const tag = `Z=${probeZ * 50}m | c=${cVal} | Sal=${sVal}`;
       ctx.font = "bold 8px Consolas, monospace";
       const tw = ctx.measureText(tag).width + 8;
-      const bx = Math.max(padL + 4, canvas.width - padR - tw - 2);
+      const bx = Math.max(padL + 4, viewW - padR - tw - 2);
       const by = curY > padT + 18 ? curY - 14 : curY + 4;
       ctx.fillStyle = "rgba(6, 11, 20, 0.88)";
       ctx.strokeStyle = "rgba(255, 209, 102, 0.75)";
@@ -3656,16 +3677,19 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       }
     });
 
-    // 3D Canvas Orbit & Pan Dragging
+    // 3D Canvas Orbit & Pan Dragging (Unified Pointer Events for Mouse & Touch)
     const cvs3d = document.getElementById("canvas3d");
     cvs3d.addEventListener("contextmenu", (e) => e.preventDefault());
-    cvs3d.addEventListener("mousedown", (e) => {
+    cvs3d.addEventListener("pointerdown", (e) => {
       STATE.isDragging3D = true;
       STATE.dragMode3D = (e.shiftKey || e.button === 2 || e.button === 1) ? "pan" : "orbit";
       STATE.lastMouseX = e.clientX;
       STATE.lastMouseY = e.clientY;
+      if (cvs3d.setPointerCapture) {
+        try { cvs3d.setPointerCapture(e.pointerId); } catch (_) {}
+      }
     });
-    window.addEventListener("mousemove", (e) => {
+    cvs3d.addEventListener("pointermove", (e) => {
       if (!STATE.isDragging3D) return;
       const dx = e.clientX - STATE.lastMouseX;
       const dy = e.clientY - STATE.lastMouseY;
@@ -3681,15 +3705,16 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
       render3DViewport();
       updateTelemetry();
     });
-    window.addEventListener("mouseup", () => { STATE.isDragging3D = false; });
+    cvs3d.addEventListener("pointerup", () => { STATE.isDragging3D = false; });
+    cvs3d.addEventListener("pointercancel", () => { STATE.isDragging3D = false; });
     cvs3d.addEventListener("wheel", (e) => {
       e.preventDefault();
       STATE.camZoom = Math.max(0.5, Math.min(2.5, STATE.camZoom - e.deltaY * 0.0015));
       render3DViewport();
       updateTelemetry();
-    });
+    }, { passive: false });
 
-    // Interactive Click-and-Drag Probing & Double-Click Plane Cycling on 2D Slices
+    // Interactive Click-and-Drag Probing & Double-Click Plane Cycling on 2D Slices (Pointer Events)
     function bind2DSliceProbe(canvasId, paneName, mapCoordsFn, dblClickFn) {
       const cvs = document.getElementById(canvasId);
       let dragging = false;
@@ -3703,9 +3728,14 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
         syncSliceControls();
         renderAll();
       }
-      cvs.addEventListener("mousedown", (e) => { dragging = true; updateFromEvent(e); });
-      window.addEventListener("mousemove", (e) => { if (dragging) updateFromEvent(e); });
-      window.addEventListener("mouseup", () => { dragging = false; });
+      cvs.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        if (cvs.setPointerCapture) { try { cvs.setPointerCapture(e.pointerId); } catch (_) {} }
+        updateFromEvent(e);
+      });
+      cvs.addEventListener("pointermove", (e) => { if (dragging) updateFromEvent(e); });
+      cvs.addEventListener("pointerup", () => { dragging = false; });
+      cvs.addEventListener("pointercancel", () => { dragging = false; });
       cvs.addEventListener("dblclick", () => {
         if (!STATE.data) return;
         dblClickFn(STATE.data.grid_shape);
@@ -3761,9 +3791,14 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
         syncSliceControls();
         renderAll();
       }
-      cvs.addEventListener("mousedown", (e) => { dragging = true; scrub(e); });
-      window.addEventListener("mousemove", (e) => { if (dragging) scrub(e); });
-      window.addEventListener("mouseup", () => { dragging = false; });
+      cvs.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        if (cvs.setPointerCapture) { try { cvs.setPointerCapture(e.pointerId); } catch (_) {} }
+        scrub(e);
+      });
+      cvs.addEventListener("pointermove", (e) => { if (dragging) scrub(e); });
+      cvs.addEventListener("pointerup", () => { dragging = false; });
+      cvs.addEventListener("pointercancel", () => { dragging = false; });
       cvs.addEventListener("dblclick", () => {
         if (!STATE.data || !STATE.data.profiles) return;
         STATE.selectedProfile = (STATE.selectedProfile + 1) % STATE.data.profiles.length;
@@ -4883,7 +4918,7 @@ def generate_studio_html(offline_scenarios: Dict[str, Any]) -> str:
     ["a", "b", "c", "d"].forEach((qid) => {
       const cvs = document.getElementById("canvas-quad-" + qid);
       if (!cvs) return;
-      cvs.addEventListener("mousemove", (e) => {
+      cvs.addEventListener("pointermove", (e) => {
         const rect = cvs.getBoundingClientRect();
         const vx = Math.max(0, Math.min(HUD_SIZE - 1, Math.floor(((e.clientX - rect.left) / Math.max(1, rect.width)) * HUD_SIZE)));
         const vy = Math.max(0, Math.min(HUD_SIZE - 1, Math.floor(((e.clientY - rect.top) / Math.max(1, rect.height)) * HUD_SIZE)));
@@ -5037,7 +5072,7 @@ def render_sonar_showcase_figure(
 
     fig, axes = plt.subplots(1, 4, figsize=(16.0, 4.4), facecolor="#050811")
     fig.suptitle(
-        f"OATSE v0.2.0 Blind 20dB Benchmark Showcase // {payload['meta']['title']} (Crossline Y={sy})",
+        f"OATSE v0.2.1 Blind 20dB Benchmark Showcase // {payload['meta']['title']} (Crossline Y={sy})",
         color="#eaf1fa",
         fontsize=12,
         fontweight="bold",
@@ -5105,7 +5140,7 @@ def create_studio_app(default_grid_shape: Tuple[int, int, int] = (32, 24, 24)) -
 
     @app.route("/api/health")
     def health():
-        return jsonify({"status": "ok", "service": "oatse-studio", "version": "0.2.0"})
+        return jsonify({"status": "ok", "service": "oatse-studio", "version": "0.2.1"})
 
     @app.route("/api/scenarios")
     def list_scenarios_endpoint():
