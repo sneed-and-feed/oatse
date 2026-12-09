@@ -1487,14 +1487,22 @@ def tropical_min_plus_matmul(
     B: Union[np.ndarray, torch.Tensor],
     return_witness: bool = False,
     inf_threshold: float = 1e12,
+    tile_rows: int = 32,
 ) -> Any:
     """
     Matrix multiplication over the tropical min-plus semiring T = (R u {+inf}, (+)=min, (x)=+):
         (A (x)_T B)_{ij} = min_k (A_{ik} + B_{kj}).
 
+    Uses row-tiled chunking (`tile_rows = B`) to bound peak temporary memory to
+    O(B * K * N) = O(B * N^2) instead of materializing an O(N^3) 3D tensor.
+
     Supports both 2D `np.ndarray` and `torch.Tensor` inputs. When `return_witness=True`,
     returns `(C, witness_k)` where `witness_k[i, j] = argmin_k (A_{ik} + B_{kj})` (or `-1` if `>= inf_threshold`).
     """
+    b_tile = int(tile_rows)
+    if b_tile < 1:
+        raise ValueError(f"tile_rows must be >= 1, got {tile_rows}")
+
     if isinstance(A, torch.Tensor) or isinstance(B, torch.Tensor):
         tA = A if isinstance(A, torch.Tensor) else torch.as_tensor(A, dtype=torch.float64)
         tB = B if isinstance(B, torch.Tensor) else torch.as_tensor(B, dtype=tA.dtype, device=tA.device)
@@ -1503,20 +1511,35 @@ def tropical_min_plus_matmul(
                 f"tropical_min_plus_matmul requires compatible 2D shapes, got {tuple(tA.shape)} and {tuple(tB.shape)}"
             )
         orig_dtype = tA.dtype
-        if tA.shape[1] == 0:
-            empty_c = torch.full((tA.shape[0], tB.shape[1]), float("inf"), dtype=orig_dtype, device=tA.device)
-            empty_w = torch.full((tA.shape[0], tB.shape[1]), -1, dtype=torch.long, device=tA.device)
+        m_rows, k_dim = int(tA.shape[0]), int(tA.shape[1])
+        n_cols = int(tB.shape[1])
+        if k_dim == 0 or m_rows == 0 or n_cols == 0:
+            empty_c = torch.full((m_rows, n_cols), float("inf"), dtype=orig_dtype, device=tA.device)
+            empty_w = torch.full((m_rows, n_cols), -1, dtype=torch.long, device=tA.device)
             return (empty_c, empty_w) if return_witness else empty_c
         if bool(torch.isnan(tA).any().item()) or bool(torch.isnan(tB).any().item()):
             raise ValueError("tropical_min_plus_matmul inputs must not contain NaN")
+
         a64 = torch.where(tA.to(torch.float64) >= inf_threshold, float("inf"), tA.to(torch.float64))
         b64 = torch.where(tB.to(torch.float64) >= inf_threshold, float("inf"), tB.to(torch.float64))
-        sums = a64.unsqueeze(-1) + b64.unsqueeze(-3)
-        min_vals, min_idx = torch.min(sums, dim=-2)
-        valid = torch.isfinite(min_vals) & (min_vals < inf_threshold)
-        min_idx = torch.where(valid, min_idx, torch.full_like(min_idx, -1))
-        out = torch.where(valid, min_vals, torch.full_like(min_vals, float("inf"))).to(orig_dtype)
-        return (out, min_idx) if return_witness else out
+        out64 = torch.empty((m_rows, n_cols), dtype=torch.float64, device=tA.device)
+        min_idx_out = (
+            torch.empty((m_rows, n_cols), dtype=torch.long, device=tA.device)
+            if return_witness
+            else None
+        )
+        b_exp = b64.unsqueeze(0)  # (1, K, N) view, zero copy
+        for i0 in range(0, m_rows, b_tile):
+            i1 = min(i0 + b_tile, m_rows)
+            sums = a64[i0:i1].unsqueeze(-1) + b_exp  # O(B * K * N)
+            vals_tile, idx_tile = torch.min(sums, dim=-2)
+            valid_tile = torch.isfinite(vals_tile) & (vals_tile < inf_threshold)
+            out64[i0:i1] = torch.where(valid_tile, vals_tile, float("inf"))
+            if min_idx_out is not None:
+                min_idx_out[i0:i1] = torch.where(valid_tile, idx_tile, -1)
+
+        out = out64.to(orig_dtype)
+        return (out, min_idx_out) if return_witness else out
 
     arr_a = np.asarray(A, dtype=np.float64)
     arr_b = np.asarray(B, dtype=np.float64)
@@ -1524,23 +1547,34 @@ def tropical_min_plus_matmul(
         raise ValueError(
             f"tropical_min_plus_matmul requires compatible 2D shapes, got {arr_a.shape} and {arr_b.shape}"
         )
-    if arr_a.shape[1] == 0:
-        empty_c = np.full((arr_a.shape[0], arr_b.shape[1]), np.inf, dtype=np.float64)
-        empty_w = np.full((arr_a.shape[0], arr_b.shape[1]), -1, dtype=np.int64)
+    m_rows, k_dim = int(arr_a.shape[0]), int(arr_a.shape[1])
+    n_cols = int(arr_b.shape[1])
+    if k_dim == 0 or m_rows == 0 or n_cols == 0:
+        empty_c = np.full((m_rows, n_cols), np.inf, dtype=np.float64)
+        empty_w = np.full((m_rows, n_cols), -1, dtype=np.int64)
         return (empty_c, empty_w) if return_witness else empty_c
     if np.isnan(arr_a).any() or np.isnan(arr_b).any():
         raise ValueError("tropical_min_plus_matmul inputs must not contain NaN")
 
     a_clean = np.where(arr_a >= inf_threshold, np.inf, arr_a)
     b_clean = np.where(arr_b >= inf_threshold, np.inf, arr_b)
-    sums = a_clean[:, :, None] + b_clean[None, :, :]
-    min_idx = np.argmin(sums, axis=1)
-    i_grid, j_grid = np.ogrid[: arr_a.shape[0], : arr_b.shape[1]]
-    min_vals = sums[i_grid, min_idx, j_grid]
-    valid = np.isfinite(min_vals) & (min_vals < inf_threshold)
-    min_idx = np.where(valid, min_idx, -1).astype(np.int64)
-    min_vals = np.where(valid, min_vals, np.inf)
-    return (min_vals, min_idx) if return_witness else min_vals
+    min_vals_out = np.empty((m_rows, n_cols), dtype=np.float64)
+    min_idx_out = np.empty((m_rows, n_cols), dtype=np.int64) if return_witness else None
+
+    for i0 in range(0, m_rows, b_tile):
+        i1 = min(i0 + b_tile, m_rows)
+        # Peak temporary allocation is O(B * K * N) instead of O(M * K * N)
+        sums = a_clean[i0:i1, :, None] + b_clean[None, :, :]
+        idx_tile = np.argmin(sums, axis=1)
+        r_grid = np.arange(i1 - i0)[:, None]
+        c_grid = np.arange(n_cols)[None, :]
+        vals_tile = sums[r_grid, idx_tile, c_grid]
+        valid_tile = np.isfinite(vals_tile) & (vals_tile < inf_threshold)
+        min_vals_out[i0:i1] = np.where(valid_tile, vals_tile, np.inf)
+        if min_idx_out is not None:
+            min_idx_out[i0:i1] = np.where(valid_tile, idx_tile, -1)
+
+    return (min_vals_out, min_idx_out) if return_witness else min_vals_out
 
 
 def tropical_kleene_closure(
@@ -1548,15 +1582,29 @@ def tropical_kleene_closure(
     max_steps: Optional[int] = None,
     return_routing: bool = False,
     inf_threshold: float = 1e12,
+    preserve_negative_cycles: bool = False,
+    check_negative_cycles: bool = False,
+    tile_rows: int = 32,
 ) -> Any:
     """
     Computes the tropical min-plus Kleene star closure over finite-state transitions:
         A^* = I_T (+) A (+) A^(x 2) (+) ... (+) A^(x m)
     where `(I_T)_{ii} = 0` and `(I_T)_{ij} = +inf` (`i != j`), yielding exact minimum-cost
-    transition chains across up to `max_steps` hops via vectorized tropical squaring / min-plus products.
+    transition chains across up to `max_steps` hops via row-tiled tropical squaring /
+    bounded-hop Bellman-Ford products.
+
+    Parameters:
+        preserve_negative_cycles: When `True`, does NOT silently overwrite negative diagonal
+            entries with `0.0` (so `diag(A_star) < 0` explicitly exposes negative-weight /
+            arbitrage cycles, and `next_hop[i, i]` records the first hop along a negative
+            cycle through node `i`).
+        check_negative_cycles: When `True`, detects any negative-weight cycle (diagonal
+            entry `< -1e-12` within `min(steps, n)` hops) and raises `ValueError`.
+        tile_rows: Row tile size forwarded to `tropical_min_plus_matmul` for O(B*N^2) memory.
 
     When `return_routing=True`, returns `(A_star, next_hop)` where `next_hop[i, j]` is the
-    first step `k` along the optimal tropical geodesic `i -> k ->* j` (or `-1` if `i == j` or unreachable).
+    first step `k` along the optimal tropical geodesic `i -> k ->* j` (or `-1` if `i == j`
+    with non-negative diagonal or unreachable).
     """
     is_tensor = isinstance(A, torch.Tensor)
     if is_tensor:
@@ -1581,10 +1629,9 @@ def tropical_kleene_closure(
             return (t_star, t_hop) if return_routing else t_star
         return (empty_star, empty_hop) if return_routing else empty_star
 
-    steps = max(1, int(max_steps) if max_steps is not None else max(1, n - 1))
+    track_neg = bool(preserve_negative_cycles or check_negative_cycles)
+    steps = max(1, int(max_steps) if max_steps is not None else max(1, n if track_neg else n - 1))
     W = np.where(W_raw >= inf_threshold, np.inf, W_raw)
-    star = np.minimum(W, np.inf)
-    np.fill_diagonal(star, 0.0)
     next_hop = np.full((n, n), -1, dtype=np.int64)
 
     off_diag = ~np.eye(n, dtype=bool)
@@ -1593,14 +1640,31 @@ def tropical_kleene_closure(
     next_hop = np.where(valid_1hop, j_idx, next_hop)
     star = np.where(off_diag, np.where(valid_1hop, W, np.inf), 0.0)
 
+    if track_neg:
+        diag_w = np.diag(W)
+        neg_self = np.isfinite(diag_w) & (diag_w < -1e-12)
+        if np.any(neg_self):
+            idx_self = np.where(neg_self)[0]
+            star[idx_self, idx_self] = diag_w[idx_self]
+            next_hop[idx_self, idx_self] = idx_self
+
     if steps >= max(1, n - 1) and n > 1:
         # Vectorized repeated tropical squaring: D^{(2^m)} = D^{(2^{m-1})} (x)_T D^{(2^{m-1})}
-        num_iters = max(1, int(math.ceil(math.log2(max(1, n - 1)))))
+        # When tracking negative cycles, reach path length >= n so n-node cycles are detected.
+        target_len = max(2, n) if track_neg else max(1, n - 1)
+        num_iters = max(1, int(math.ceil(math.log2(target_len))))
         for _ in range(num_iters):
             d_new, mid_k = tropical_min_plus_matmul(
-                star, star, return_witness=True, inf_threshold=inf_threshold
+                star,
+                star,
+                return_witness=True,
+                inf_threshold=inf_threshold,
+                tile_rows=tile_rows,
             )
-            improved = off_diag & (d_new + 1e-12 < star)
+            if track_neg:
+                improved = d_new + 1e-12 < star
+            else:
+                improved = off_diag & (d_new + 1e-12 < star)
             if not np.any(improved):
                 break
             if return_routing:
@@ -1610,17 +1674,41 @@ def tropical_kleene_closure(
             star = np.where(improved, d_new, star)
     elif steps > 1 and n > 1:
         # Exact bounded-hop vectorized Bellman-Ford up to `steps` hops
-        w_off = np.where(off_diag, W, np.inf)
-        power = w_off.copy()
+        if track_neg:
+            w_step = np.where(off_diag | (W < -1e-12), W, np.inf)
+        else:
+            w_step = np.where(off_diag, W, np.inf)
+        power = w_step.copy()
         for _ in range(2, steps + 1):
             next_power, mid_k = tropical_min_plus_matmul(
-                w_off, power, return_witness=True, inf_threshold=inf_threshold
+                w_step,
+                power,
+                return_witness=True,
+                inf_threshold=inf_threshold,
+                tile_rows=tile_rows,
             )
-            improved = off_diag & (next_power + 1e-12 < star)
+            if track_neg:
+                improved = next_power + 1e-12 < star
+            else:
+                improved = off_diag & (next_power + 1e-12 < star)
             if return_routing and np.any(improved):
                 next_hop = np.where(improved, mid_k, next_hop)
             star = np.where(improved, next_power, star)
             power = next_power
+
+    if check_negative_cycles:
+        diag_vals = np.diag(star)
+        neg_nodes = np.where(diag_vals < -1e-12)[0]
+        if neg_nodes.size > 0:
+            min_diag = float(np.min(diag_vals[neg_nodes]))
+            raise ValueError(
+                f"Negative-weight cycle detected at nodes {neg_nodes.tolist()} "
+                f"(min cycle diagonal = {min_diag:.6g})"
+            )
+
+    if not preserve_negative_cycles:
+        np.fill_diagonal(star, 0.0)
+        np.fill_diagonal(next_hop, -1)
 
     if is_tensor:
         t_star = torch.as_tensor(star, dtype=orig_dtype, device=orig_device)
