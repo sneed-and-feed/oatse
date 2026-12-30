@@ -1,4 +1,4 @@
-# OATSE — Ocean Acoustic Thermocline & Sonar Engine (`v0.2.0`)
+# OATSE — Ocean Acoustic Thermocline & Sonar Engine (`v0.2.1`)
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](LICENSE)
 [![Lean 4 Checked](https://img.shields.io/badge/Lean_4-Formalized-blue.svg)](formalization/OcclusionTriad.lean)
@@ -22,7 +22,7 @@
 - **Seabed SAS Impedance Inversion and Sub-Bottom TTI Elasticity** $(Z_p = \rho V_p)$: Inverts normal and oblique reflection coefficients into coupled acoustic impedance Zp, and evaluates tilted transversely isotropic (TTI) marine sediments via Thomsen $(\epsilon, \delta, \gamma)$ parameters rotated by the $\mathrm{SO}(6)$ Kelvin-Mandel stiffness rotor (Theorem 2.7).
 - **Pure Non-Circular BeltramiCastShell** ($K = 8 + 8 = 16$ tokens): Recovers 100% of sub-meter seabed acoustic impedance spikes (proud/buried mines, cable taps, boulder stringers) under 10%–20% acoustic reverberation and bubble washouts using cross-shell exterior curl and 3-point discrete Morse impulse $(\Delta_- v \cdot \Delta_+ v > 0)$ with zero access to ground truth labels.
 - **4D Internal-Tide Continuity Splitter** (M2): Orthogonally decomposes repeat sonar sweeps into `H_clock (+) H_nope`, quarantining cyclic semidiurnal $M_2$ thermocline heaving in `H_clock` while recovering 100% of irreversible moving targets in `H_nope`.
-- **Zero-Install HTML5 2D Canvas 3D Sonar Studio (`studio/oatse_portable_studio.html`, v0.2.0)**: Standalone single-file dark-mode workstation with 19 selectable Mode A & Mode B 3D acoustic fields (including `Blind OATSE Gain vs Kriging`), 3D Snell acoustic eigenray / ray-fan overlays with physical seabed bounce reflection, 3D translucent front/seabed ribbons, 2D slice horizon/front contour overlays, full 3D view controls (Orbit, Shift-Pan, Zoom, live HUD `Az`/`El`/`Zoom`/`VE` telemetry, Vertical Exaggeration `0.5x–3.0x`, Opacity, `-`/`+` single-voxel slice steppers, 4 Cutout Modes + 4 Chair-Cut Octant corners, Colormap override + Invert toggle, 8 Camera Presets including `Focus UUV`, Auto-Orbit Turntable, Shareable Deep-Link URL copy, 4-panel Composite PNG Snapshot export, `? Keys` shortcut modal, Quick-Flip comparison buttons), docked colorbar with live cursor marker, 3D orientation triad gizmo, de-collided UUV/AUV trajectory callout badges, two-regime split X-axis 1D Beltrami cast log (`1.42–1.92 km/s` expanded water column + `1.92–6.00 km/s` rock sub-bottom), `EXPAND ALL` telemetry drawer, live DarkSnail operator tuning sliders, and mnemonic-aware client-side `.las` / `.dev` / `.segy` drag-and-drop inspection.
+- **Zero-Install HTML5 2D Canvas 3D Sonar Studio (`studio/oatse_portable_studio.html`, v0.2.1)**: Standalone single-file dark-mode workstation with 19 selectable Mode A & Mode B 3D acoustic fields (including `Blind OATSE Gain vs Kriging`), 3D Snell acoustic eigenray / ray-fan overlays with physical seabed bounce reflection, 3D translucent front/seabed ribbons, 2D slice horizon/front contour overlays, full 3D view controls (Orbit, Shift-Pan, Zoom, live HUD `Az`/`El`/`Zoom`/`VE` telemetry, Vertical Exaggeration `0.5x–3.0x`, Opacity, `-`/`+` single-voxel slice steppers, 4 Cutout Modes + 4 Chair-Cut Octant corners, Colormap override + Invert toggle, 8 Camera Presets including `Focus UUV`, Auto-Orbit Turntable, Shareable Deep-Link URL copy, 4-panel Composite PNG Snapshot export, `? Keys` shortcut modal, Quick-Flip comparison buttons), docked colorbar with live cursor marker, 3D orientation triad gizmo, de-collided UUV/AUV trajectory callout badges, two-regime split X-axis 1D Beltrami cast log (`1.42–1.92 km/s` expanded water column + `1.92–6.00 km/s` rock sub-bottom), `EXPAND ALL` telemetry drawer, live DarkSnail operator tuning sliders, and mnemonic-aware client-side `.las` / `.dev` / `.segy` drag-and-drop inspection.
 
 ---
 
@@ -198,7 +198,7 @@ python scripts/audit_gfm_math.py README.md docs/ARCHITECTURE.md
   author={Cohen, Noah},
   title={OATSE: Ocean Acoustic Thermocline and Sonar Engine},
   year={2026},
-  version={0.2.0},
+  version={0.2.1},
   url={https://github.com/sneed-and-feed/oatse}
 }
 
