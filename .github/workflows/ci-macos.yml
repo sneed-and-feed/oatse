@@ -1,0 +1,68 @@
+name: macOS CI (Non-Blocking)
+
+on:
+  push:
+    branches: ["main", "master"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build-macos:
+    name: Pytest & Binary Build (macos-latest, advisory)
+    runs-on: macos-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install OATSE, Build Tooling & PyInstaller
+        run: |
+          python -m pip install --upgrade pip "setuptools>=77.0.3" build
+          pip install -e ".[dev]" pyinstaller
+        shell: bash
+
+      - name: Verify Formal Runtime Invariants
+        run: python -c "from oatse.engine import OATSEModel; m = OATSEModel(); res = m.verify_formal_theorems(); assert all(v['passed'] for v in res.values()), res"
+        shell: bash
+
+      - name: Run Pytest Verification Suite
+        run: pytest tests/ -v
+        shell: bash
+
+      - name: Package & Smoke-Test macOS Binary
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile \
+            --name "oatse-macos-arm64" \
+            --add-data "data/noaa_xbt:data/noaa_xbt" \
+            oatse/__main__.py
+          ./dist/oatse-macos-arm64 scenarios list
+          ./dist/oatse-macos-arm64 scenarios inspect --scenario munk_sofar_shadow_zone
+        shell: bash
+
+      - name: Upload macOS Binary Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: oatse-macos-arm64
+          path: dist/oatse-macos-arm64
+
+      - name: Attach macOS Binary to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/oatse-macos-arm64

@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -86,9 +86,6 @@ jobs:
           - os: windows-latest
             target_name: oatse-windows-x86_64
             ext: ".exe"
-          - os: macos-latest
-            target_name: oatse-macos-arm64
-            ext: ""
           - os: ubuntu-latest
             target_name: oatse-linux-x86_64
             ext: ""
@@ -153,7 +150,6 @@ jobs:
         with:
           files: |
             release-assets/oatse-windows-x86_64.exe
-            release-assets/oatse-macos-arm64
             release-assets/oatse-linux-x86_64
             release-assets/oatse_portable_studio.html
             release-assets/*.whl
